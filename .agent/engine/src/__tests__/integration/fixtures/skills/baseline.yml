@@ -1,0 +1,7 @@
+skills:
+  - name: test-driven-development
+    source: superpowers
+    stages: [dev]
+  - name: harness-manager
+    source: built-in
+    stages: [dev, verify]

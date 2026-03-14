@@ -1,0 +1,44 @@
+# .github/workflows/deploy.yml
+name: Agent Deploy
+on:
+  push:
+    branches: [main]
+
+concurrency:
+  group: pandora-deploy
+  cancel-in-progress: false  # Never cancel in-progress deploys
+
+jobs:
+  agent-deploy:
+    runs-on: self-hosted
+    environment: production  # Requires environment protection rule approval
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install engine
+        run: cd .agent/engine && npm ci
+      - name: Run deploy agent
+        run: |
+          .agent/engine/cli.sh deploy
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Label on failure
+        if: failure()
+        run: |
+          # Find the most recent merged PR for this commit
+          PR_NUMBER=$(gh pr list --state merged --search "${{ github.sha }}" --json number -q '.[0].number')
+          if [ -n "$PR_NUMBER" ]; then
+            gh pr edit "$PR_NUMBER" --add-label "agent:deploy-failed"
+          fi
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

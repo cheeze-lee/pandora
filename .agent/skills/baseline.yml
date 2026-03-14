@@ -1,0 +1,33 @@
+# Skill assignments per pipeline stage
+# Skills listed here are loaded into the agent's context for the given stages.
+skills:
+  - name: test-driven-development
+    source: superpowers
+    stages: [dev]
+  - name: systematic-debugging
+    source: superpowers
+    stages: [dev, verify]
+  - name: verification-before-completion
+    source: superpowers
+    stages: [dev, verify, deploy]
+  - name: requesting-code-review
+    source: superpowers
+    stages: [review]
+  - name: receiving-code-review
+    source: superpowers
+    stages: [dev]
+  - name: dispatching-parallel-agents
+    source: superpowers
+    stages: [dev, verify]
+  - name: git-commit-helper
+    source: user
+    stages: [dev]
+  - name: webapp-testing
+    source: user
+    stages: [verify]
+  - name: harness-manager
+    source: built-in
+    stages: [dev, verify]
+  - name: context-maintenance
+    source: built-in
+    stages: [dev]

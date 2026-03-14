@@ -1,0 +1,43 @@
+# .github/workflows/dev.yml
+name: Agent Dev
+on:
+  issues:
+    types: [labeled]
+
+concurrency:
+  group: pandora-dev-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  agent-dev:
+    if: github.event.label.name == 'agent:dev'
+    runs-on: self-hosted
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install engine
+        run: cd .agent/engine && npm ci
+      - name: Run dev agent
+        run: |
+          .agent/engine/cli.sh dev --issue=${{ github.event.issue.number }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_ORG_ID: ${{ secrets.OPENAI_ORG_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
+          VERTEX_PROJECT: ${{ secrets.VERTEX_PROJECT }}
+          VERTEX_LOCATION: ${{ secrets.VERTEX_LOCATION }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Label on failure
+        if: failure()
+        run: gh issue edit ${{ github.event.issue.number }} --add-label "agent:blocked"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

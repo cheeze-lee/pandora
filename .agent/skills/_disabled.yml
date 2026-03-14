@@ -1,0 +1,6 @@
+# Skills to disable for this project.
+# Add skill names here to prevent them from being loaded.
+# Example:
+#   disabled:
+#     - webapp-testing
+disabled: []

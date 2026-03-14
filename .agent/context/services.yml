@@ -1,0 +1,22 @@
+# Service catalog for test harness generation
+# The agent uses this to select appropriate service containers for verification harnesses.
+#
+# Example:
+#
+# services:
+#   postgres:
+#     image: postgres:16
+#     env:
+#       POSTGRES_DB: test
+#       POSTGRES_PASSWORD: test
+#     ports:
+#       - "5432:5432"
+#     used_by: [auth, user-management]
+#
+#   redis:
+#     image: redis:7-alpine
+#     ports:
+#       - "6379:6379"
+#     used_by: [cache, session]
+
+services: {}

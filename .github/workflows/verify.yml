@@ -1,0 +1,62 @@
+# .github/workflows/verify.yml
+name: Agent Verify
+on:
+  pull_request:
+    types: [opened, synchronize]
+
+concurrency:
+  group: pandora-verify-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  discover-harnesses:
+    runs-on: self-hosted
+    outputs:
+      harnesses: ${{ steps.find.outputs.harnesses }}
+      has_harnesses: ${{ steps.find.outputs.has_harnesses }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find harness workflows
+        id: find
+        run: |
+          HARNESSES=$(ls .github/workflows/verify-harness-*.yml 2>/dev/null | \
+            xargs -I{} basename {} .yml | sed 's/verify-harness-//' | \
+            jq -R -s -c 'split("\n") | map(select(. != ""))')
+          echo "harnesses=$HARNESSES" >> "$GITHUB_OUTPUT"
+          if [ "$HARNESSES" = "[]" ]; then
+            echo "has_harnesses=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_harnesses=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Each harness is called as a reusable workflow.
+  # Dev agent adds new entries here when creating new harness files.
+  # Example entries (uncomment/add as harnesses are created):
+  #
+  # harness-auth:
+  #   needs: discover-harnesses
+  #   if: needs.discover-harnesses.outputs.has_harnesses == 'true'
+  #   uses: ./.github/workflows/verify-harness-auth.yml
+
+  aggregate-results:
+    needs: [discover-harnesses]
+    if: always()
+    runs-on: self-hosted
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install engine
+        run: cd .agent/engine && npm ci
+      - name: Aggregate and report
+        run: |
+          .agent/engine/cli.sh verify --pr=${{ github.event.pull_request.number }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}

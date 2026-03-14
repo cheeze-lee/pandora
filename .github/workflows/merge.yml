@@ -1,0 +1,38 @@
+# .github/workflows/merge.yml
+name: Agent Merge
+on:
+  pull_request_review:
+    types: [submitted]
+
+concurrency:
+  group: pandora-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  agent-merge:
+    if: github.event.review.state == 'approved'
+    runs-on: self-hosted
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install engine
+        run: cd .agent/engine && npm ci
+      - name: Run agent merge
+        run: |
+          .agent/engine/cli.sh merge --pr=${{ github.event.pull_request.number }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Label on conflict
+        if: failure()
+        run: |
+          gh pr edit ${{ github.event.pull_request.number }} --add-label "agent:conflict"
+          gh pr comment ${{ github.event.pull_request.number }} --body "⚠️ Merge conflict detected. Manual resolution required."
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

@@ -1,0 +1,50 @@
+# Pandora Agent Configuration
+# This file controls how the AI agent pipeline operates.
+# See docs/agent-native-guide.md for detailed documentation.
+
+# Driver mode: 'direct' uses provider SDKs, 'litellm' routes through LiteLLM proxy
+driver: direct
+
+# Provider configuration
+# 'default' is used when a stage doesn't specify a provider
+# Each named provider entry configures that provider's defaults
+providers:
+  default: anthropic
+  # fallback: openai  # Uncomment to set a fallback provider
+  anthropic:
+    default_model: claude-sonnet-4-6
+  # openai:
+  #   default_model: gpt-5.4
+  # gemini:
+  #   default_model: gemini-3
+
+# Stage configuration
+# Each stage can override the default provider and model
+stages:
+  dev:
+    provider: anthropic
+    model: claude-sonnet-4-6
+  verify:
+    provider: anthropic
+  review:
+    provider: anthropic
+    # Multi-provider review (uncomment to enable cross-validation):
+    # providers:
+    #   - provider: anthropic
+    #     model: claude-opus-4-6
+    #     primary: true
+    #   - provider: openai
+    #     model: gpt-5.4
+  feedback:
+    provider: anthropic
+  merge:
+    provider: anthropic
+  deploy:
+    provider: anthropic
+
+# Merge strategy: squash, merge, or rebase
+merge_strategy: squash
+
+# Trusted sources for importing external skills/prompts
+# Format: "github:owner/repo" or "github:owner/*" for org-wide trust
+trusted_sources: []

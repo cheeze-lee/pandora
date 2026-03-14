@@ -1,0 +1,15 @@
+# External imports for skills, prompts, and context
+# Each import is fetched at a pinned commit SHA and verified with SHA256 checksum.
+#
+# Example:
+#
+# imports:
+#   - name: custom-review-prompt
+#     source: github:my-org/agent-skills
+#     commit: abc123def456789...  # exact commit SHA
+#     sha256: e3b0c44298fc1c149...  # SHA256 of the file content
+#     path: prompts/review.md
+#
+# The source must be listed in trusted_sources in config.yml.
+
+imports: []

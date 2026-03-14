@@ -1,0 +1,9 @@
+{
+  "action": "labeled",
+  "label": { "name": "agent:dev" },
+  "issue": {
+    "number": 42,
+    "title": "Add user authentication",
+    "body": "Implement JWT-based auth with refresh tokens.\n\n## Acceptance Criteria\n- Login endpoint\n- Token refresh\n- Logout"
+  }
+}

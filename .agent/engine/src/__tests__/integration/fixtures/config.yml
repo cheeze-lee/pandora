@@ -1,0 +1,21 @@
+driver: direct
+providers:
+  default: anthropic
+  anthropic:
+    default_model: claude-sonnet-4-6
+stages:
+  dev:
+    provider: anthropic
+    model: claude-sonnet-4-6
+  verify:
+    provider: anthropic
+  review:
+    provider: anthropic
+  feedback:
+    provider: anthropic
+  merge:
+    provider: anthropic
+  deploy:
+    provider: anthropic
+merge_strategy: squash
+trusted_sources: []

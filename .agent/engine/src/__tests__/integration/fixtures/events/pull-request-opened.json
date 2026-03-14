@@ -1,0 +1,8 @@
+{
+  "action": "opened",
+  "pull_request": {
+    "number": 7,
+    "head": { "ref": "agent/issue-42-auth", "sha": "abc123" },
+    "base": { "ref": "main" }
+  }
+}

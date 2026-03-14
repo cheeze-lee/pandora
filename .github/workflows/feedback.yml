@@ -1,0 +1,41 @@
+# .github/workflows/feedback.yml
+name: Agent Feedback
+on:
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: pandora-feedback-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  agent-feedback:
+    # Only trigger on PR comments from humans (not bots)
+    if: >
+      github.event.issue.pull_request &&
+      github.event.comment.user.type != 'Bot' &&
+      !startsWith(github.event.comment.body, '<!-- pandora-')
+    runs-on: self-hosted
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.issue.number }}/head
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install engine
+        run: cd .agent/engine && npm ci
+      - name: Run dev agent with feedback
+        run: |
+          .agent/engine/cli.sh feedback \
+            --pr=${{ github.event.issue.number }} \
+            --comment-id=${{ github.event.comment.id }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}

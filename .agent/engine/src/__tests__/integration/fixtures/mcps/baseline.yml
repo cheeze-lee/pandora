@@ -1,0 +1,6 @@
+servers:
+  context7:
+    command: echo
+    args: ["mock-context7"]
+    description: mock
+    stages: [dev, verify, review]

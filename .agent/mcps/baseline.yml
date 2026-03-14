@@ -1,0 +1,33 @@
+# MCP server assignments per pipeline stage
+# Servers listed here are launched for the given stages.
+servers:
+  context7:
+    command: npx -y @anthropic/context7-mcp
+    description: Library/framework documentation lookup
+    stages: [dev, verify, review]
+
+  agent-browser:
+    command: npx -y @anthropic/agent-browser-mcp
+    description: Browser automation, UI verification
+    stages: [verify, deploy]
+
+  filesystem:
+    command: npx -y @anthropic/filesystem-mcp
+    args: ["--allowed-dirs", "."]
+    description: File system access
+    stages: [dev, verify, review]
+
+  playwright:
+    command: npx -y @anthropic/playwright-mcp
+    description: E2E browser testing
+    stages: [verify]
+
+  serena:
+    command: npx -y @anthropic/serena-mcp
+    description: Codebase structure analysis, symbol navigation, refactoring
+    stages: [dev, review]
+
+  github:
+    command: npx -y @anthropic/github-mcp
+    description: GitHub API (issues, PRs, comments)
+    stages: [dev, verify, review, feedback, merge, deploy]
