@@ -40,7 +40,7 @@ flowchart LR
 
 ```mermaid
 stateDiagram-v2
-    [*] --> 이슈 : 이슈 생성 + agent&#58;dev 라벨
+    [*] --> 이슈 : 이슈 생성 + agent-dev 라벨 추가
 
     이슈 --> Dev : dev.yml 트리거
     Dev --> PR : 브랜치 생성, 코드 커밋

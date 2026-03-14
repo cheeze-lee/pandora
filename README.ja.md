@@ -40,7 +40,7 @@ flowchart LR
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Issue : Issue作成 + agent&#58;devラベル
+    [*] --> Issue : Issue作成 + agent-devラベル追加
 
     Issue --> Dev : dev.ymlトリガー
     Dev --> PR : ブランチ作成、コードコミット
