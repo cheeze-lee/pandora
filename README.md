@@ -40,7 +40,7 @@ flowchart LR
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Issue : Create issue + label agent:dev
+    [*] --> Issue : Create issue + label agent&#58;dev
 
     Issue --> Dev : dev.yml triggered
     Dev --> PR : Branch created, code committed
